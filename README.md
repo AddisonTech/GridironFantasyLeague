@@ -7,20 +7,20 @@ A C# console application for running a small fantasy football league from the te
 
 ## Run it
 
-Requires the .NET 8 SDK.
+Requires the .NET 8 SDK. The first build restores the Microsoft.Data.Sqlite package from NuGet.
 
 ```
 dotnet run
 ```
 
-Answer `Y` at the first prompt to load a sample league (4 teams, 26 players, stats for weeks 1 and 2), then choose `6` and play week 1.
+The league is saved in `league.db`, a SQLite file created next to the project the first time it runs. When the database is empty, answer `Y` to load a sample league (4 teams, 26 players, stats for weeks 1 and 2), then choose `6` and play week 1. Every change is saved as you make it, so the next run picks up where you left off. Delete `league.db` to start over.
 
 ## Project phases
 
 | Phase | Week | Status |
 |---|---|---|
-| Phase 1: Class Implementation | 3 | Done (this tag). All data is kept in memory. |
-| Phase 2: Database Implementation | 4 | Adds LeagueDatabase and SQLite CRUD. |
+| Phase 1: Class Implementation | 3 | Done (tag Phase1). All data kept in memory. |
+| Phase 2: Database Implementation | 4 | Done (tag Phase2). LeagueDatabase and SQLite CRUD on all four tables. |
 | Final Release | 5 | Summary and requirement mapping. |
 
 ## Classes
@@ -34,7 +34,8 @@ Answer `Y` at the first prompt to load a sample league (4 teams, 26 players, sta
 | FantasyTeam.cs | A team composed of its roster of Players; private roster with a read-only view |
 | Matchup.cs | A head-to-head game between two teams for one week |
 | League.cs | Composed of teams, matchups and the free-agent pool; standings, top scorers, scheduling |
-| LeagueMenu.cs | All terminal input and output |
+| LeagueMenu.cs | All terminal input and output; saves every change through LeagueDatabase |
+| LeagueDatabase.cs | All SQLite access: creates the tables, CRUD on every table, loads and saves the league |
 | SampleData.cs | Loads the sample league (sample stat lines are made up for demonstration) |
 | Program.cs | Entry point |
 
@@ -49,7 +50,7 @@ Answer `Y` at the first prompt to load a sample league (4 teams, 26 players, sta
 | Polymorphism | Six CalculatePoints overrides; PrintScoreboard ranks any IScorable (teams or players) |
 | Constructors | Every class; position subclasses chain to the protected Player constructor; FantasyTeam overloads its constructor |
 | Access specifiers | Private fields and setters, protected Player constructor and Stats list, private menu helpers |
-| SQLite CRUD | Phase 2 |
+| SQLite CRUD | LeagueDatabase: Create, Read, Update and Delete on Teams, Players, WeeklyStats and Matchups |
 
 ## Scoring
 
@@ -61,3 +62,19 @@ Answer `Y` at the first prompt to load a sample league (4 teams, 26 players, sta
 | TE | 1.5 per reception, 1 per 10 rec yds, 6 per TD, -2 per fumble lost |
 | K | 3 per FG 0-39, 4 per FG 40-49, 5 per FG 50+, 1 per XP, -1 per missed FG |
 | DEF | 1 per sack, 2 per INT or fumble recovery, 6 per TD, points-allowed tier from 10 (shutout) to -4 (35+) |
+
+## Database
+
+| Table | Holds | Relationships |
+|---|---|---|
+| Teams | Team name, owner, wins, losses, ties, season points | One team has many players and many matchups |
+| Players | Name, NFL team, position, fantasy team | Deleting a team makes its players free agents (ON DELETE SET NULL) |
+| WeeklyStats | One stat line per player per week | Deleting a player deletes their stats (ON DELETE CASCADE) |
+| Matchups | Week, home and away team, scores, completed flag | Deleting a team deletes its matchups (ON DELETE CASCADE) |
+
+| Menu option | Database operation |
+|---|---|
+| 1 Add team, 2 Add player, 4 Enter stats, 6 Play week | Create |
+| 3 Roster, 5 Breakdown, 7 Standings, 8 Top scorers, 11 Free agents, and loading at startup | Read |
+| 4 Correct stats, 6 Play week, 9 Trade, sign or release, 14 Rename team | Update |
+| 10 Delete team, 12 Delete player, 13 Delete a stat line | Delete |

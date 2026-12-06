@@ -1,7 +1,7 @@
 /*******************************************************************
 * Name: Addison Smith
-* Date: 11/29/2026
-* Assignment: SDC320 Course Project - Class Implementation (Phase 1)
+* Date: 12/6/2026
+* Assignment: SDC320 Course Project - Database Implementation (Phase 2)
 *
 * Abstract base class for every rostered player. It holds what all
 * positions share (name, NFL team, fantasy team, weekly stats) and
@@ -54,6 +54,18 @@ public abstract class Player : IScorable
         Stats.Add(stat);
     }
 
+    //Read-only view of every stat line, used when saving to the database
+    public IReadOnlyList<WeeklyStat> StatLines
+    {
+        get { return Stats.AsReadOnly(); }
+    }
+
+    //Removes a week's stat line; returns false if there wasn't one
+    public bool RemoveStat(int week)
+    {
+        return Stats.RemoveAll(s => s.Week == week) > 0;
+    }
+
     //Returns the stat line for a week, or null if none was entered
     public WeeklyStat? GetStat(int week)
     {
@@ -89,8 +101,8 @@ public abstract class Player : IScorable
     }
 
     //Factory: builds the right subclass from a position code. The menu
-    //uses it now, and the database code will use it in Phase 2 when rows
-    //come back from the Players table.
+    //uses it for new players, and LeagueDatabase uses it when rows come
+    //back from the Players table.
     public static Player Create(string position, int id, string name,
         string nflTeam, int? teamId)
     {

@@ -1,7 +1,7 @@
 /*******************************************************************
 * Name: Addison Smith
-* Date: 11/29/2026
-* Assignment: SDC320 Course Project - Class Implementation (Phase 1)
+* Date: 12/6/2026
+* Assignment: SDC320 Course Project - Database Implementation (Phase 2)
 *
 * Loads a sample league so the application can be tried right away:
 * four teams with six players each (one per position) and stat lines

@@ -1,7 +1,7 @@
 /*******************************************************************
 * Name: Addison Smith
-* Date: 11/29/2026
-* Assignment: SDC320 Course Project - Class Implementation (Phase 1)
+* Date: 12/6/2026
+* Assignment: SDC320 Course Project - Database Implementation (Phase 2)
 *
 * Top-level container for the season. A League is composed of its
 * FantasyTeams, its Matchups, and the free-agent pool of players not on
@@ -14,11 +14,6 @@ public class League
     private List<FantasyTeam> _teams;
     private List<Matchup> _matchups;
     private List<Player> _freeAgents;
-
-    //Id counters for this in-memory phase; the database assigns ids in Phase 2
-    private int _nextTeamId = 1;
-    private int _nextPlayerId = 1;
-    private int _nextMatchupId = 1;
 
     public string LeagueName { get; set; }
 
@@ -40,14 +35,34 @@ public class League
         _freeAgents = new List<Player>();
     }
 
+    //Ids are handed out as one more than the highest id in use, so they
+    //keep counting up correctly after a league is loaded from the database
     public int GetNextTeamId()
     {
-        return _nextTeamId++;
+        return _teams.Count == 0 ? 1 : _teams.Max(t => t.TeamId) + 1;
     }
 
     public int GetNextPlayerId()
     {
-        return _nextPlayerId++;
+        List<Player> all = GetAllPlayers();
+        return all.Count == 0 ? 1 : all.Max(p => p.PlayerId) + 1;
+    }
+
+    private int GetNextMatchupId()
+    {
+        return _matchups.Count == 0 ? 1 : _matchups.Max(m => m.MatchupId) + 1;
+    }
+
+    //Every matchup in the league, used when saving to the database
+    public IReadOnlyList<Matchup> GetAllMatchups()
+    {
+        return _matchups.AsReadOnly();
+    }
+
+    //Adds a matchup that was loaded from the database
+    public void AddLoadedMatchup(Matchup m)
+    {
+        _matchups.Add(m);
     }
 
     public void AddTeam(FantasyTeam t)
@@ -55,8 +70,8 @@ public class League
         _teams.Add(t);
     }
 
-    //Removes a team; its players go to the free-agent pool and its
-    //unplayed matchups are dropped
+    //Removes a team; its players go to the free-agent pool and all of its
+    //matchups are dropped (the database does the same through its foreign keys)
     public bool RemoveTeam(int teamId)
     {
         FantasyTeam? team = FindTeam(teamId);
@@ -70,7 +85,7 @@ public class League
             team.RemovePlayer(p.PlayerId);
             _freeAgents.Add(p);
         }
-        _matchups.RemoveAll(m => !m.Completed && (m.HomeTeam == team || m.AwayTeam == team));
+        _matchups.RemoveAll(m => m.HomeTeam == team || m.AwayTeam == team);
         _teams.Remove(team);
         return true;
     }
@@ -114,6 +129,23 @@ public class League
             return false;
         }
         _freeAgents.Add(p);
+        return true;
+    }
+
+    //Removes a player from the league entirely (team or free agency)
+    public bool RemovePlayer(int playerId)
+    {
+        Player? p = FindPlayer(playerId);
+        if (p == null)
+        {
+            return false;
+        }
+        if (p.FantasyTeamId != null)
+        {
+            FantasyTeam? team = FindTeam(p.FantasyTeamId.Value);
+            team?.RemovePlayer(playerId);
+        }
+        _freeAgents.Remove(p);
         return true;
     }
 
@@ -224,7 +256,7 @@ public class League
             if (home != null && away != null)
             {
                 Matchup m = new Matchup(week, home, away);
-                m.MatchupId = _nextMatchupId++;
+                m.MatchupId = GetNextMatchupId();
                 _matchups.Add(m);
             }
         }

@@ -1,7 +1,7 @@
 /*******************************************************************
 * Name: Addison Smith
-* Date: 11/29/2026
-* Assignment: SDC320 Course Project - Class Implementation (Phase 1)
+* Date: 12/6/2026
+* Assignment: SDC320 Course Project - Database Implementation (Phase 2)
 *
 * Holds one player's raw stat line for one week. Every stat any
 * position could use is stored here; stats that do not apply to a
@@ -45,6 +45,17 @@ public class WeeklyStat
     public int DefTDs { get; set; }
     public int PointsAllowed { get; set; }
 
+    //Every stat column, in the order the WeeklyStats table stores them.
+    //LeagueDatabase uses this list to build its SQL so the class and the
+    //table can't drift apart.
+    public static readonly string[] StatFields =
+    {
+        "PassYards", "PassTDs", "Interceptions", "RushYards", "RushTDs",
+        "Receptions", "RecYards", "RecTDs", "FumblesLost",
+        "Fg0To39", "Fg40To49", "Fg50Plus", "FgMissed", "XpMade",
+        "Sacks", "DefInterceptions", "FumbleRecoveries", "DefTDs", "PointsAllowed"
+    };
+
     //Creates a zeroed stat line for a player and week
     public WeeklyStat(int playerId, int week)
     {
@@ -79,6 +90,35 @@ public class WeeklyStat
             default: return false;
         }
         return true;
+    }
+
+    //Returns one stat by its property name
+    public int Get(string field)
+    {
+        switch (field)
+        {
+            case nameof(PassYards): return PassYards;
+            case nameof(PassTDs): return PassTDs;
+            case nameof(Interceptions): return Interceptions;
+            case nameof(RushYards): return RushYards;
+            case nameof(RushTDs): return RushTDs;
+            case nameof(Receptions): return Receptions;
+            case nameof(RecYards): return RecYards;
+            case nameof(RecTDs): return RecTDs;
+            case nameof(FumblesLost): return FumblesLost;
+            case nameof(Fg0To39): return Fg0To39;
+            case nameof(Fg40To49): return Fg40To49;
+            case nameof(Fg50Plus): return Fg50Plus;
+            case nameof(FgMissed): return FgMissed;
+            case nameof(XpMade): return XpMade;
+            case nameof(Sacks): return Sacks;
+            case nameof(DefInterceptions): return DefInterceptions;
+            case nameof(FumbleRecoveries): return FumbleRecoveries;
+            case nameof(DefTDs): return DefTDs;
+            case nameof(PointsAllowed): return PointsAllowed;
+            default:
+                throw new ArgumentException("Unknown stat: " + field);
+        }
     }
 
     //Prints only the stats that are not zero, e.g. "Wk 1: 287 pass yds, 2 pass TD"

@@ -1,7 +1,7 @@
 /*******************************************************************
 * Name: Addison Smith
-* Date: 11/29/2026
-* Assignment: SDC320 Course Project - Class Implementation (Phase 1)
+* Date: 12/6/2026
+* Assignment: SDC320 Course Project - Database Implementation (Phase 2)
 *
 * Represents one head-to-head game between two fantasy teams in a
 * given week. Decide() pulls each team's weekly score through IScorable,
@@ -27,6 +27,18 @@ public class Matchup
         Week = week;
         HomeTeam = home;
         AwayTeam = away;
+    }
+
+    //Loading constructor - rebuilds a matchup saved in the database. The
+    //team records already include this result, so it is not recorded again.
+    public Matchup(int id, int week, FantasyTeam home, FantasyTeam away,
+        double homeScore, double awayScore, bool completed)
+        : this(week, home, away)
+    {
+        MatchupId = id;
+        HomeScore = homeScore;
+        AwayScore = awayScore;
+        Completed = completed;
     }
 
     //Scores both teams and records the result; does nothing if already played

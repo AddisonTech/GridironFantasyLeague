@@ -1,36 +1,57 @@
 /*******************************************************************
 * Name: Addison Smith
-* Date: 11/29/2026
-* Assignment: SDC320 Course Project - Class Implementation (Phase 1)
+* Date: 12/6/2026
+* Assignment: SDC320 Course Project - Database Implementation (Phase 2)
 *
-* Main application class. Creates the League, offers to load the
-* sample league, and starts the menu.
-*
-* Phase 1 keeps all data in memory. Phase 2 (Week 4) adds the
-* LeagueDatabase class so teams, players, stats and matchups are saved
-* to SQLite between runs.
+* Main application class. Opens (or creates) the league.db SQLite
+* database, loads the saved league from it, offers to load the sample
+* league the first time when the database is empty, and starts the menu.
 */
 public class Program
 {
+    private const string DatabaseFile = "league.db";
+
     public static void Main(string[] args)
     {
         Console.WriteLine();
         Console.WriteLine("Addison Smith - Gridiron Fantasy League Manager");
-        Console.WriteLine("SDC320 Course Project, Phase 1: Class Implementation");
+        Console.WriteLine("SDC320 Course Project, Phase 2: Database Implementation");
         Console.WriteLine();
 
-        League league = new League("Gridiron Fantasy League");
-
-        Console.Write("Load the sample league? (Y/N): ");
-        string? answer = Console.ReadLine();
-        if (answer != null && answer.Trim().ToUpper().StartsWith("Y"))
+        LeagueDatabase db;
+        League league;
+        try
         {
-            SampleData.Load(league);
-            Console.WriteLine("Sample league loaded: 4 teams, 26 players, stats for weeks 1 and 2.");
+            db = new LeagueDatabase(DatabaseFile);
+            league = db.LoadLeague("Gridiron Fantasy League");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Could not open the league database: " + ex.Message);
+            return;
+        }
+
+        if (league.Teams.Count == 0 && league.GetAllPlayers().Count == 0)
+        {
+            Console.Write("The database is empty. Load the sample league? (Y/N): ");
+            string? answer = Console.ReadLine();
+            if (answer != null && answer.Trim().ToUpper().StartsWith("Y"))
+            {
+                SampleData.Load(league);
+                db.SaveLeague(league);
+                Console.WriteLine("Sample league saved to " + DatabaseFile
+                    + ": 4 teams, 26 players, stats for weeks 1 and 2.");
+            }
+        }
+        else
+        {
+            Console.WriteLine(string.Format("Loaded from {0}: {1} teams, {2} players, {3} matchups.",
+                DatabaseFile, league.Teams.Count, league.GetAllPlayers().Count,
+                league.GetAllMatchups().Count));
         }
         Console.WriteLine();
 
-        LeagueMenu menu = new LeagueMenu(league);
+        LeagueMenu menu = new LeagueMenu(league, db);
         menu.Run();
     }
 }
