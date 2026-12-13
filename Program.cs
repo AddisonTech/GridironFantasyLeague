@@ -1,7 +1,7 @@
 /*******************************************************************
 * Name: Addison Smith
-* Date: 12/6/2026
-* Assignment: SDC320 Course Project - Database Implementation (Phase 2)
+* Date: 12/13/2026
+* Assignment: SDC320 Course Project - Final Submission (Phase 3)
 *
 * Main application class. Opens (or creates) the league.db SQLite
 * database, loads the saved league from it, offers to load the sample
@@ -15,7 +15,7 @@ public class Program
     {
         Console.WriteLine();
         Console.WriteLine("Addison Smith - Gridiron Fantasy League Manager");
-        Console.WriteLine("SDC320 Course Project, Phase 2: Database Implementation");
+        Console.WriteLine("Final Release: fantasy football league manager with SQLite storage");
         Console.WriteLine();
 
         LeagueDatabase db;

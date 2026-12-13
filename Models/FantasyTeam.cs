@@ -1,7 +1,7 @@
 /*******************************************************************
 * Name: Addison Smith
-* Date: 12/6/2026
-* Assignment: SDC320 Course Project - Database Implementation (Phase 2)
+* Date: 12/13/2026
+* Assignment: SDC320 Course Project - Final Submission (Phase 3)
 *
 * Represents one fantasy team in the league. A team is composed of its
 * roster of Player objects, which is kept private and only changed

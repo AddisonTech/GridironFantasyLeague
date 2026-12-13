@@ -1,7 +1,7 @@
 /*******************************************************************
 * Name: Addison Smith
-* Date: 12/6/2026
-* Assignment: SDC320 Course Project - Database Implementation (Phase 2)
+* Date: 12/13/2026
+* Assignment: SDC320 Course Project - Final Submission (Phase 3)
 *
 * Abstract base class for every rostered player. It holds what all
 * positions share (name, NFL team, fantasy team, weekly stats) and

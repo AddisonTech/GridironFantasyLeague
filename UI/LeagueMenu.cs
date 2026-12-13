@@ -1,7 +1,7 @@
 /*******************************************************************
 * Name: Addison Smith
-* Date: 12/6/2026
-* Assignment: SDC320 Course Project - Database Implementation (Phase 2)
+* Date: 12/13/2026
+* Assignment: SDC320 Course Project - Final Submission (Phase 3)
 *
 * Handles everything the user sees and types: shows the numbered menu,
 * validates input, calls League to do the work, and prints the results.
