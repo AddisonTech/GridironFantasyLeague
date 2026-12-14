@@ -6,7 +6,7 @@ Built by Addison Smith for SDC320 Advanced Object-Oriented Programming Using C# 
 
 ## Video Demo
 
-VIDEO_LINK_PENDING
+[Watch the demo on YouTube](https://youtu.be/aiOsldI4kRU)
 
 ## Run It
 
